@@ -87,8 +87,11 @@
       </div>
       
       <!-- 右侧聊天详情 -->
-      <div class="chat-detail-wrapper" v-if="selectedChatId">
-        <ChatDetail :id="selectedChatId" />
+      <div class="chat-detail-wrapper" v-if="selectedChatId !== null">
+        <ChatDetail 
+          :key="'chat_' + selectedChatId" 
+          :id="selectedChatId" 
+        />
       </div>
       
       <!-- 默认欢迎界面 -->
@@ -202,12 +205,27 @@ export default {
       this.$router.push('/login')
     },
     handleChatSelected(chat) {
-      this.selectedChatId = chat.id
+      console.log('选择聊天:', chat.id);
+      // 确保chat对象和id有效
+      if (!chat || typeof chat.id === 'undefined') {
+        console.error('无效的聊天对象:', chat);
+        return;
+      }
+      
+      // 直接设置selectedChatId
+      this.selectedChatId = chat.id;
+      
       // 更新URL但不触发路由跳转
-      this.$router.push({
-        path: `/chats/${chat.id}`,
-        replace: true
-      })
+      try {
+        this.$router.push({
+          path: `/chats/${chat.id}`,
+          replace: true
+        });
+      } catch (error) {
+        console.error('更新URL失败:', error);
+        // 即使URL更新失败，也确保选中的聊天能显示
+        this.selectedChatId = chat.id;
+      }
     },
     toggleUser(userId) {
       const index = this.newChatData.members.indexOf(userId)
@@ -246,14 +264,43 @@ export default {
   async mounted() {
     try {
       // 从URL参数中获取聊天ID（如果有）
-      const chatId = this.$route.params.id
-      if (chatId) {
-        this.selectedChatId = parseInt(chatId)
+      const chatIdParam = this.$route.params.id;
+      console.log('mounted: URL中的聊天ID参数:', chatIdParam);
+      
+      if (chatIdParam) {
+        const chatId = parseInt(chatIdParam);
+        if (!isNaN(chatId)) {
+          console.log('设置选中的聊天ID:', chatId);
+          this.selectedChatId = chatId;
+        } else {
+          console.error('无效的聊天ID参数:', chatIdParam);
+        }
       }
+      
       // 加载用户列表
-      await this['users/fetchUsers']()
+      console.log('加载用户列表...');
+      await this['users/fetchUsers']();
+      console.log('用户列表加载完成');
     } catch (error) {
-      console.error('ChatLayout挂载错误:', error)
+      console.error('ChatLayout挂载错误:', error);
+    }
+  },
+  
+  watch: {
+    // 监听路由变化，确保selectedChatId与URL一致
+    '$route.params.id'(newId, oldId) {
+      console.log('路由参数变化:', oldId, '->', newId);
+      if (newId) {
+        const chatId = parseInt(newId);
+        if (!isNaN(chatId) && chatId !== this.selectedChatId) {
+          console.log('由于路由变化，设置选中的聊天ID:', chatId);
+          this.selectedChatId = chatId;
+        }
+      } else {
+        // 如果URL中没有聊天ID，清空选中状态
+        console.log('路由中没有聊天ID，清空选中状态');
+        this.selectedChatId = null;
+      }
     }
   }
 }

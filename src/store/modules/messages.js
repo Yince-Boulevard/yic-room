@@ -33,6 +33,23 @@ const mutations = {
   },
   SET_ERROR(state, error) {
     state.error = error
+  },
+  UPDATE_MESSAGE(state, { chatId, tempId, message }) {
+    if (!state.messages[chatId]) return
+    
+    const index = state.messages[chatId].findIndex(msg => msg.id === tempId)
+    if (index !== -1) {
+      // 替换临时消息为真实消息，保持数组长度不变
+      state.messages[chatId].splice(index, 1, message)
+    }
+  },
+  REMOVE_MESSAGE(state, { chatId, messageId }) {
+    if (!state.messages[chatId]) return
+    
+    const index = state.messages[chatId].findIndex(msg => msg.id === messageId)
+    if (index !== -1) {
+      state.messages[chatId].splice(index, 1)
+    }
   }
 }
 
@@ -61,10 +78,9 @@ const actions = {
       const response = await enhancedApi.messages.send(chatId, messageData)
       // API 返回的是单个消息对象
       if (response.data) {
-        // 先添加到store中以便立即显示
-        commit('ADD_MESSAGE', { chatId, message: response.data })
-        // 然后重新获取完整的消息列表以确保数据一致性
-        await dispatch('fetchMessages', { chatId, query: { limit: 10 } })
+        // 注意：这里不再调用ADD_MESSAGE，因为临时消息已经在组件中添加了
+        // 组件会负责通过UPDATE_MESSAGE将临时消息替换为真实消息
+        // 这样可以避免消息被添加两次导致的滚动问题
       }
       return response.data
     } catch (error) {
