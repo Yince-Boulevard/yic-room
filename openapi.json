@@ -1,0 +1,884 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "chat-server",
+    "description": "",
+    "license": {
+      "name": ""
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/chats": {
+      "get": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "List chat rooms handler",
+        "description": "Returns a list of chat rooms accessible to the current user",
+        "operationId": "chat_list_handler",
+        "responses": {
+          "200": {
+            "description": "present a list of chat rooms",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Chat"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Create chat room handler",
+        "description": "Handles requests to create a new chat room",
+        "operationId": "chat_create_handler",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "create a new chat room",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chat"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/api/chats/{id}": {
+      "get": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Get chat room handler",
+        "description": "Handles requests to get detailed information about a specific chat room",
+        "operationId": "chat_get_handler",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "chat id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "present a chat room by its id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "chat room not found"
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "message"
+        ],
+        "summary": "Message send handler",
+        "description": "Handles user requests to send new messages",
+        "operationId": "message_send_handler",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "chat id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "crete and send a message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MessageCreate"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "chat not found"
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Delete chat room handler",
+        "description": "Handles requests to delete a specific chat room",
+        "operationId": "chat_delete_handler",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "chat id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "delete a chat room by its id"
+          },
+          "404": {
+            "description": "chat room not found"
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "chat"
+        ],
+        "summary": "Update chat room handler",
+        "description": "根据chat_id更新chat\n更新chat房间",
+        "operationId": "chat_update_handler",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "id the chat room to update",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "update a chat room by its id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chat"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/api/chats/{id}/messages": {
+      "get": {
+        "tags": [
+          "message"
+        ],
+        "summary": "Send message handler",
+        "description": "present a list of messages in this chat room\n展示指定聊天房间中的消息列表",
+        "operationId": "message_list_handler",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "chat id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "input",
+            "in": "query",
+            "description": "message list query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MessageList"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "present a list of messages in this chat room",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MessageCreate"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "chat not found"
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/api/files/{id}/{path}": {
+      "get": {
+        "tags": [
+          "file"
+        ],
+        "summary": "File download handler",
+        "description": "download files",
+        "operationId": "file_download_handler",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "domain id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "description": "file path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "download file success",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized"
+          },
+          "404": {
+            "description": "file not found"
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/api/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "User signin handler",
+        "description": "Handles user login requests and authenticates user credentials",
+        "operationId": "login_handler",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SigninUser"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "User signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthOutput"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid username or password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOutput"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "User signout handler",
+        "description": "Handles user logout requests and ends the current user session\n\n",
+        "operationId": "logout_handler",
+        "responses": {
+          "200": {
+            "description": "User signed out"
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/api/signup": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "User signup handler",
+        "description": "Handles new user registration requests and creates new user accounts",
+        "operationId": "signup_handler",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUser"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "User created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthOutput"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOutput"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/upload": {
+      "post": {
+        "tags": [
+          "file"
+        ],
+        "summary": "File upload handler",
+        "description": "upload files",
+        "operationId": "file_upload_handler",
+        "responses": {
+          "200": {
+            "description": "upload file success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "upload file failed"
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": [
+          "domain"
+        ],
+        "summary": "List users in domain handler",
+        "description": "Returns a list of users in the current domain",
+        "operationId": "chat_users_list_handler",
+        "responses": {
+          "200": {
+            "description": "present a list of users in this domain",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/User"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuthOutput": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "Chat": {
+        "type": "object",
+        "description": "Chat data structure\nCorresponds to the chats table in the database, containing chat room information\nand members\nFields include:\n  id: Auto-incrementing primary key\n  name: Name of the chat room (up to 128 characters)\n  type: Type of chat room (uses the chat_type ENUM)\n  members: Array of user IDs who are members of this chat\n  created_at: Timestamp of when the chat room was created (defaults to current time)",
+        "required": [
+          "id",
+          "type",
+          "members",
+          "domain_id",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "domain_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/ChatType"
+          }
+        }
+      },
+      "ChatType": {
+        "type": "string",
+        "enum": [
+          "single",
+          "group",
+          "channel_private",
+          "channel_public"
+        ]
+      },
+      "ChatUser": {
+        "type": "object",
+        "description": "ChatUser data structure",
+        "required": [
+          "id",
+          "fullname",
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "fullname": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "User ID"
+          }
+        }
+      },
+      "CreateChat": {
+        "type": "object",
+        "required": [
+          "members",
+          "public"
+        ],
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "public": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateUser": {
+        "type": "object",
+        "description": "Data structure for creating a new user",
+        "required": [
+          "email",
+          "fullname",
+          "password",
+          "domain_name"
+        ],
+        "properties": {
+          "domain_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullname": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "Domain": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "owner_id",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ErrorOutput": {
+        "type": "object",
+        "description": "Error output structure for API responses\n\nThis struct is used to serialize error messages into JSON format\nfor API responses.",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "The error message string"
+          }
+        }
+      },
+      "FileChat": {
+        "type": "object",
+        "required": [
+          "domain_id",
+          "extension",
+          "hash"
+        ],
+        "properties": {
+          "domain_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "extension": {
+            "type": "string",
+            "description": "File extension"
+          },
+          "hash": {
+            "type": "string",
+            "description": "File hash"
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "required": [
+          "id",
+          "chat_id",
+          "sender_id",
+          "content",
+          "files",
+          "created_at"
+        ],
+        "properties": {
+          "chat_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "content": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sender_id": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "MessageCreate": {
+        "type": "object",
+        "required": [
+          "content",
+          "files"
+        ],
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MessageList": {
+        "type": "object",
+        "required": [
+          "limit"
+        ],
+        "properties": {
+          "last_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "SigninUser": {
+        "type": "object",
+        "description": "Data structure for user sign-in",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "required": [
+          "id",
+          "fullname",
+          "email",
+          "domain_id",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "User account creation time\n\nThe timestamp when the user account was created,\nstored in UTC timezone."
+          },
+          "domain_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Domain ID"
+          },
+          "email": {
+            "type": "string",
+            "description": "User email address\n\nThe email address of the user, used for login and communication.\nThis field is unique across all users in the system."
+          },
+          "fullname": {
+            "type": "string",
+            "description": "User full name\n\nThe full name of the user, as provided during registration."
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "User unique identifier\n\nThis is the primary key of the user in the database,\nautomatically generated when the user is created."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "token": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "chat",
+      "description": "Chat management API"
+    },
+    {
+      "name": "auth",
+      "description": "Authentication API"
+    },
+    {
+      "name": "message",
+      "description": "Message management API"
+    },
+    {
+      "name": "domain",
+      "description": "Domain management API"
+    },
+    {
+      "name": "file",
+      "description": "File management API"
+    }
+  ]
+}
